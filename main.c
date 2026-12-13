@@ -46,13 +46,13 @@ static TileDef TILES[T_COUNT];
 static u8 map[MAP_H][MAP_W];
 
 static void initTiles(void) {
-    TILES[T_GRASS] = (TileDef){ "Herbe",  COL(76, 160, 64),  false };
-    TILES[T_WALL]  = (TileDef){ "Mur",    COL(120, 120, 130), true };
-    TILES[T_WATER] = (TileDef){ "Eau",    COL(50, 110, 200),  true };
-    TILES[T_TREE]  = (TileDef){ "Arbre",  COL(30, 100, 40),   true };
-    TILES[T_PATH]  = (TileDef){ "Chemin", COL(200, 170, 110), false };
-    TILES[T_FLOOR] = (TileDef){ "Sol",    COL(170, 130, 90),  false };
-    TILES[T_DOOR]  = (TileDef){ "Porte",  COL(110, 70, 30),   false };
+    TILES[T_GRASS] = (TileDef){ "Herbe",  COL(91, 174, 105),  false };
+    TILES[T_WALL]  = (TileDef){ "Mur",    COL(105, 119, 145), true };
+    TILES[T_WATER] = (TileDef){ "Eau",    COL(55, 142, 205),  true };
+    TILES[T_TREE]  = (TileDef){ "Arbre",  COL(35, 112, 67),   true };
+    TILES[T_PATH]  = (TileDef){ "Chemin", COL(211, 177, 119), false };
+    TILES[T_FLOOR] = (TileDef){ "Sol",    COL(177, 137, 105),  false };
+    TILES[T_DOOR]  = (TileDef){ "Porte",  COL(119, 75, 53),   false };
 }
 
 /* ---------- Generation de la carte ---------- */
@@ -224,8 +224,8 @@ static void drawTextInRect(const char *s, float x, float y, float w, float h,
 }
 
 static void drawButton(const Button *b, bool selected) {
-    u32 border = selected ? COL(255, 220, 80) : COL(20, 20, 30);
-    u32 fill = b->enabled ? COL(60, 90, 160) : COL(70, 70, 80);
+    u32 border = selected ? COL(255, 218, 132) : COL(48, 58, 91);
+    u32 fill = b->enabled ? COL(69, 91, 145) : COL(76, 78, 96);
     u32 txt = b->enabled ? COL(255, 255, 255) : COL(160, 160, 170);
 
     C2D_DrawRectSolid(b->x - 3, b->y - 3, 0.0f, b->w + 6, b->h + 6, border);
@@ -307,22 +307,42 @@ static void updatePlay(u32 kDown, u32 kHeld) {
 
 static void drawTitleTop(void) {
     int i;
+    /* Ciel de fantasy au crepuscule */
+    C2D_DrawRectSolid(0, 0, 0.0f, TOP_W, TOP_H, COL(29, 42, 78));
+    C2D_DrawRectSolid(0, 92, 0.01f, TOP_W, 84, COL(70, 91, 133));
+    C2D_DrawRectSolid(0, 176, 0.02f, TOP_W, 64, COL(73, 128, 91));
 
-    /* decor : sol et arbres */
-    C2D_DrawRectSolid(0, 176, 0.0f, TOP_W, 64, COL(76, 160, 64));
-    for (i = 0; i < 8; i++) {
-        float x = 20 + i * 50;
-        C2D_DrawRectSolid(x, 158, 0.05f, 32, 32, COL(30, 100, 40));
-        C2D_DrawRectSolid(x + 12, 190, 0.05f, 8, 14, COL(110, 70, 30));
+    /* Etoiles et lueurs */
+    for (i = 0; i < 22; i++) {
+        float x = (float)((i * 73 + 19) % TOP_W);
+        float y = (float)((i * 37 + 11) % 112);
+        C2D_DrawRectSolid(x, y, 0.03f, 2, 2, COL(255, 235, 190));
+    }
+    C2D_DrawCircleSolid(330, 54, 0.04f, 19, COL(255, 224, 173));
+    C2D_DrawCircleSolid(338, 48, 0.05f, 17, COL(29, 42, 78));
+
+    /* Collines et silhouettes de pins */
+    C2D_DrawTriangle(0, 182, 0.06f, 95, 116, 0.06f,
+                     190, 182, 0.06f, COL(55, 99, 83), COL(55, 99, 83), COL(55, 99, 83));
+    C2D_DrawTriangle(145, 184, 0.06f, 270, 105, 0.06f,
+                     400, 184, 0.06f, COL(48, 91, 80), COL(48, 91, 80), COL(48, 91, 80));
+    for (i = 0; i < 7; i++) {
+        float x = 12 + i * 58;
+        C2D_DrawTriangle(x, 190, 0.08f, x + 14, 150, 0.08f,
+                         x + 28, 190, 0.08f, COL(35, 91, 65), COL(35, 91, 65), COL(35, 91, 65));
+        C2D_DrawRectSolid(x + 12, 187, 0.09f, 4, 12, COL(105, 75, 58));
     }
 
-    drawTextCX("RPG 2DS", TOP_W / 2, 30, 1.6f, COL(255, 255, 255));
-    drawTextCX("Petit RPG avec éditeur intégré", TOP_W / 2, 105, 0.6f,
-               COL(200, 210, 255));
-    drawTextCX("Étape 1 : la base du jeu", TOP_W / 2, 130, 0.5f,
-               COL(150, 160, 190));
+    /* Cadre titre */
+    C2D_DrawRectSolid(35, 24, 0.12f, 330, 82, COL(24, 32, 61));
+    C2D_DrawRectSolid(39, 28, 0.13f, 322, 74, COL(79, 91, 135));
+    C2D_DrawRectSolid(43, 32, 0.14f, 314, 66, COL(34, 48, 83));
+    drawTextCX("RPG 2DS", TOP_W / 2, 42, 1.65f, COL(255, 231, 183));
+    drawTextCX("CHRONIQUES D'UN AUTRE MONDE", TOP_W / 2, 82, 0.48f,
+               COL(213, 224, 247));
+    drawTextCX("Une aventure commence...", TOP_W / 2, 128, 0.58f,
+               COL(255, 235, 199));
 }
-
 static void drawTitleBottom(void) {
     int i;
 
@@ -340,32 +360,56 @@ static void drawTitleBottom(void) {
 /* ---------- Dessin : jeu ---------- */
 
 static void drawTileDetail(int t, int tx, int ty, float sx, float sy) {
+    int v = (tx * 17 + ty * 31) & 7;
     switch (t) {
     case T_GRASS:
-        if ((tx * 7 + ty * 13) % 5 == 0)
-            C2D_DrawRectSolid(sx + 5, sy + 7, 0.05f, 2, 2, COL(55, 130, 48));
+        /* Brins d'herbe et petites fleurs */
+        C2D_DrawRectSolid(sx + 2 + v, sy + 4, 0.05f, 2, 5, COL(119, 193, 116));
+        C2D_DrawRectSolid(sx + 10, sy + 10 + (v % 3), 0.05f, 2, 4, COL(55, 139, 86));
+        if ((tx + ty) % 11 == 0) {
+            C2D_DrawCircleSolid(sx + 7, sy + 7, 0.06f, 2, COL(255, 225, 160));
+            C2D_DrawCircleSolid(sx + 7, sy + 7, 0.07f, 1, COL(255, 250, 220));
+        }
         break;
     case T_WATER:
-        if ((tx + ty) % 2 == 0)
-            C2D_DrawRectSolid(sx + 3, sy + 6, 0.05f, 10, 2, COL(110, 170, 240));
+        C2D_DrawRectSolid(sx + 2, sy + 4 + (v % 5), 0.05f, 8, 2, COL(111, 190, 230));
+        C2D_DrawRectSolid(sx + 9, sy + 11, 0.06f, 5, 1, COL(174, 220, 239));
+        if ((tx + ty) % 3 == 0)
+            C2D_DrawCircleSolid(sx + 4, sy + 13, 0.07f, 1, COL(205, 235, 245));
         break;
     case T_TREE:
-        C2D_DrawRectSolid(sx + 3, sy + 2, 0.05f, 10, 8, COL(50, 150, 60));
-        C2D_DrawRectSolid(sx + 6, sy + 10, 0.05f, 4, 6, COL(110, 70, 30));
+        /* Tronc, ombres et couronne en plusieurs couches */
+        C2D_DrawRectSolid(sx + 6, sy + 9, 0.05f, 5, 7, COL(116, 75, 53));
+        C2D_DrawRectSolid(sx + 7, sy + 10, 0.06f, 2, 5, COL(160, 111, 72));
+        C2D_DrawCircleSolid(sx + 8, sy + 6, 0.07f, 7, COL(31, 91, 62));
+        C2D_DrawCircleSolid(sx + 6, sy + 5, 0.08f, 5, COL(53, 137, 82));
+        C2D_DrawCircleSolid(sx + 11, sy + 4, 0.08f, 5, COL(74, 157, 94));
+        C2D_DrawCircleSolid(sx + 6, sy + 3, 0.09f, 2, COL(137, 198, 117));
         break;
     case T_WALL:
-        C2D_DrawRectSolid(sx, sy + 7, 0.05f, TS, 1, COL(80, 80, 90));
-        C2D_DrawRectSolid(sx + 8, sy, 0.05f, 1, 7, COL(80, 80, 90));
-        C2D_DrawRectSolid(sx + 4, sy + 8, 0.05f, 1, 8, COL(80, 80, 90));
+        C2D_DrawRectSolid(sx, sy + 7, 0.05f, TS, 2, COL(76, 87, 111));
+        C2D_DrawRectSolid(sx + 1, sy + 1, 0.06f, 14, 2, COL(169, 178, 194));
+        C2D_DrawRectSolid(sx + 8, sy + 3, 0.06f, 1, 5, COL(76, 87, 111));
+        C2D_DrawRectSolid(sx + 4, sy + 10, 0.06f, 1, 5, COL(76, 87, 111));
+        break;
+    case T_PATH:
+        if ((tx + ty) % 3 == 0)
+            C2D_DrawCircleSolid(sx + 5, sy + 6, 0.05f, 1, COL(238, 211, 164));
+        C2D_DrawRectSolid(sx + 11, sy + 11, 0.05f, 3, 2, COL(184, 146, 104));
+        break;
+    case T_FLOOR:
+        C2D_DrawRectSolid(sx + 1, sy + 1, 0.05f, 14, 1, COL(211, 174, 137));
+        C2D_DrawRectSolid(sx + 1, sy + 8, 0.05f, 14, 1, COL(142, 103, 78));
         break;
     case T_DOOR:
-        C2D_DrawRectSolid(sx + 3, sy, 0.05f, 10, TS, COL(80, 45, 15));
+        C2D_DrawRectSolid(sx + 3, sy, 0.05f, 10, TS, COL(91, 54, 47));
+        C2D_DrawRectSolid(sx + 5, sy + 2, 0.06f, 6, 12, COL(145, 86, 62));
+        C2D_DrawCircleSolid(sx + 9, sy + 9, 0.07f, 1, COL(255, 218, 132));
         break;
     default:
         break;
     }
 }
-
 static void drawMapTop(void) {
     int tx0 = camX / TS;
     int ty0 = camY / TS;
@@ -390,29 +434,39 @@ static void drawMapTop(void) {
 static void drawPlayerTop(void) {
     float sx = (float)(player.x - camX);
     float sy = (float)(player.y - camY);
-    float ix = sx + PW / 2 - 1;
-    float iy = sy + PH / 2 - 1;
-
-    C2D_DrawRectSolid(sx - 1, sy - 1, 0.2f, PW + 2, PH + 2, COL(20, 20, 60));
-    C2D_DrawRectSolid(sx, sy, 0.21f, PW, PH, COL(220, 60, 60));
-
-    /* petit carre blanc qui montre la direction */
+    float cx = sx + PW / 2.0f;
+    float cy = sy + PH / 2.0f;
+    float faceY = cy - 3;
+    /* Ombre au sol */
+    C2D_DrawEllipseSolid(cx, sy + PH - 1, 0.20f, 8, 3, COL(35, 55, 64));
+    /* Cape */
+    C2D_DrawTriangle(cx - 5, cy - 1, 0.21f, cx + 5, cy - 1, 0.21f,
+                     cx, cy + 7, 0.21f, COL(71, 83, 151), COL(71, 83, 151), COL(45, 54, 112));
+    /* Corps et tunique */
+    C2D_DrawRectSolid(cx - 4, cy - 2, 0.22f, 8, 7, COL(220, 224, 237));
+    C2D_DrawRectSolid(cx - 4, cy + 2, 0.23f, 8, 3, COL(71, 91, 155));
+    /* Tete, cheveux et visage */
+    C2D_DrawCircleSolid(cx, faceY, 0.24f, 4, COL(255, 211, 174));
+    C2D_DrawRectSolid(cx - 4, faceY - 4, 0.25f, 8, 3, COL(92, 62, 54));
+    C2D_DrawRectSolid(cx - 3, faceY - 2, 0.26f, 2, 1, COL(65, 75, 105));
+    C2D_DrawRectSolid(cx + 1, faceY - 2, 0.26f, 2, 1, COL(65, 75, 105));
+    /* Petit ornement dore */
+    C2D_DrawRectSolid(cx - 1, cy + 1, 0.27f, 2, 2, COL(255, 218, 132));
+    /* Direction indiquee par une petite aura */
     switch (player.dir) {
-    case 0: iy = sy + PH - 4; break;
-    case 1: iy = sy + 1;      break;
-    case 2: ix = sx + 1;      break;
-    default: ix = sx + PW - 3; break;
+    case 0: C2D_DrawRectSolid(cx - 1, sy + PH + 5, 0.28f, 2, 2, COL(255, 242, 205)); break;
+    case 1: C2D_DrawRectSolid(cx - 1, sy - 5, 0.28f, 2, 2, COL(255, 242, 205)); break;
+    case 2: C2D_DrawRectSolid(sx - 5, cy - 1, 0.28f, 2, 2, COL(255, 242, 205)); break;
+    default: C2D_DrawRectSolid(sx + PW + 3, cy - 1, 0.28f, 2, 2, COL(255, 242, 205)); break;
     }
-    C2D_DrawRectSolid(ix, iy, 0.22f, 3, 3, COL(255, 255, 255));
 }
-
 static void drawPlayBottom(void) {
     const int MX = 10, MY = 10, MS = 4; /* mini-carte : position et echelle */
     int tx, ty;
     float vx, vy, vw, vh, px, py;
     char buf[64];
     u32 white = COL(255, 255, 255);
-    u32 gray = COL(170, 170, 190);
+    u32 gray = COL(190, 207, 231);
     int cx = (player.x + PW / 2) / TS;
     int cy = (player.y + PH / 2) / TS;
 
@@ -494,16 +548,16 @@ int main(int argc, char **argv) {
             C2D_SceneBegin(top);
             drawTitleTop();
 
-            C2D_TargetClear(bot, COL(30, 30, 40));
+            C2D_TargetClear(bot, COL(28, 35, 61));
             C2D_SceneBegin(bot);
             drawTitleBottom();
         } else {
-            C2D_TargetClear(top, COL(0, 0, 0));
+            C2D_TargetClear(top, COL(55, 92, 112));
             C2D_SceneBegin(top);
             drawMapTop();
             drawPlayerTop();
 
-            C2D_TargetClear(bot, COL(30, 30, 40));
+            C2D_TargetClear(bot, COL(28, 35, 61));
             C2D_SceneBegin(bot);
             drawPlayBottom();
         }
